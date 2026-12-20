@@ -85,10 +85,10 @@
 
   <script>
     // Helper to create custom SVG square icons for nodes
-  function makeSquareNode(fillColor, glowColor = fillColor, strokeColor = "#ffffff") {
+function makeSquareNode(fillColor, glowColor = fillColor, strokeColor = "#ffffff") {
   const svg = `
-    <svg xmlns="http://w3.org" width="60" height="60" viewBox="0 0 60 60">
-      <defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+    <defs>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
           <feMerge>
