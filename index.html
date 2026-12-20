@@ -67,9 +67,199 @@
       color: #8b949e;
       margin-bottom: 6px;
     }
+        #open-guide-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      padding: 9px 14px;
+      background-color: rgba(13, 17, 23, 0.92);
+      color: #58a6ff;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+    #open-guide-btn:hover {
+      background-color: #161b22;
+      border-color: #58a6ff;
+    }
+
+    #index-guide-panel {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 720px;
+      max-width: 94vw;
+      height: 480px;
+      max-height: 86vh;
+      background-color: rgba(13, 17, 23, 0.97);
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+      z-index: 30;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+    #index-guide-panel.open {
+      display: flex;
+    }
+
+    #guide-nav {
+      width: 235px;
+      background-color: #090c10;
+      border-right: 1px solid #21262d;
+      padding: 12px 8px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .guide-nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8b949e;
+      padding: 8px 8px 4px;
+    }
+    .tree-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      color: #c9d1d9;
+      padding: 6px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tree-item:hover {
+      background-color: #161b22;
+      color: #ffffff;
+    }
+    .tree-item.active {
+      background-color: rgba(88, 166, 255, 0.16);
+      color: #58a6ff;
+      font-weight: 600;
+    }
+    .folder-arrow {
+      font-size: 10px;
+      width: 12px;
+      color: #8b949e;
+      transition: transform 0.15s ease;
+    }
+    .folder-group.expanded > .tree-item .folder-arrow {
+      transform: rotate(90deg);
+    }
+    .folder-children {
+      display: none;
+      padding-left: 18px;
+      border-left: 1px solid #21262d;
+      margin-left: 13px;
+    }
+    .folder-group.expanded > .folder-children {
+      display: block;
+    }
+    .file-item {
+      font-size: 12.5px;
+      padding: 5px 8px;
+    }
+
+    #guide-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 24px;
+      overflow-y: auto;
+    }
+    .guide-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #21262d;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .guide-top-bar h2 {
+      margin: 0;
+      font-size: 17px;
+      color: #ffffff;
+    }
+    #close-guide-btn {
+      background: transparent;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #8b949e;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+    #close-guide-btn:hover {
+      color: #ffffff;
+      border-color: #8b949e;
+    }
+    .slide-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .slide-header img {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+    }
+    .slide-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #58a6ff;
+    }
+    .slide-meta {
+      font-size: 13px;
+      color: #8b949e;
+      margin-bottom: 6px;
+    }
+    #guide-slide-view p {
+      margin: 12px 0 18px 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #c9d1d9;
+    }
+    #focus-map-btn {
+      padding: 8px 14px;
+      background-color: #161b22;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #focus-map-btn:hover {
+      border-color: #58a6ff;
+      color: #58a6ff;
+    }
   </style>
 </head>
 <body>
+  <button id="open-guide-btn" type="button">Open Index Guide</button>
+
+  <div id="index-guide-panel">
+    <div id="guide-nav"></div>
+
+    <div id="guide-main">
+      <div class="guide-top-bar">
+        <h2>Index Guide</h2>
+        <button id="close-guide-btn" type="button">✕</button>
+      </div>
+      <div id="guide-slide-view"></div>
+    </div>
+  </div>
 
   <div id="info-panel">
     <h1>Realm Map</h1>
@@ -202,6 +392,132 @@ function makeSquareNode(fillColor, glowColor = fillColor, strokeColor = "#ffffff
         detailsBox.style.display = "none";
       }
     });
+        const guidePanel = document.getElementById("index-guide-panel");
+    const openGuideBtn = document.getElementById("open-guide-btn");
+    const closeGuideBtn = document.getElementById("close-guide-btn");
+    const guideNav = document.getElementById("guide-nav");
+    const guideSlideView = document.getElementById("guide-slide-view");
+
+    // Central Hub (1) is standalone; other nodes act as folders (add sub-node IDs to children: [] as you expand the map)
+    const guideStructure = [
+      {
+        section: "Center",
+        items: [
+          { id: 1, isFolder: false }
+        ]
+      },
+      {
+        section: "Realms",
+        items: [
+          { id: 2, isFolder: true, children: [] },
+          { id: 3, isFolder: true, children: [] }
+        ]
+      }
+    ];
+
+    function renderSlide(nodeId) {
+      const node = nodes.get(nodeId);
+      if (!node) return;
+
+      document.querySelectorAll(".tree-item").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.nodeId) === nodeId);
+      });
+
+      guideSlideView.innerHTML = `
+        <div class="slide-header">
+          <img src="${node.image}" alt="${node.label}">
+          <h3>${node.label}</h3>
+        </div>
+        <div class="slide-meta">${node.reality} • ${node.place}</div>
+        <p>${node.description}</p>
+        <button id="focus-map-btn" type="button">Locate on Map</button>
+      `;
+
+      document.getElementById("focus-map-btn").addEventListener("click", () => {
+        guidePanel.classList.remove("open");
+        network.selectNodes([nodeId]);
+        network.focus(nodeId, { scale: 1.2, animation: { duration: 400, easingFunction: "easeInOutQuad" } });
+        detailTitle.textContent = node.label;
+        detailMeta.textContent = `${node.reality} • ${node.place}`;
+        detailDesc.textContent = node.description;
+        detailsBox.style.display = "block";
+      });
+    }
+
+    function buildGuideTree() {
+      guideNav.innerHTML = "";
+
+      guideStructure.forEach(group => {
+        const label = document.createElement("div");
+        label.className = "guide-nav-label";
+        label.textContent = group.section;
+        guideNav.appendChild(label);
+
+        group.items.forEach(entry => {
+          const node = nodes.get(entry.id);
+          if (!node) return;
+
+          if (!entry.isFolder) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tree-item";
+            btn.dataset.nodeId = entry.id;
+            btn.innerHTML = `<span>✦</span> <span>${node.label}</span>`;
+            btn.addEventListener("click", () => renderSlide(entry.id));
+            guideNav.appendChild(btn);
+          } else {
+            const folderGroup = document.createElement("div");
+            folderGroup.className = "folder-group";
+
+            const folderBtn = document.createElement("button");
+            folderBtn.type = "button";
+            folderBtn.className = "tree-item";
+            folderBtn.dataset.nodeId = entry.id;
+            folderBtn.innerHTML = `<span class="folder-arrow">▶</span> <span>📁 ${node.label}</span>`;
+
+            folderBtn.addEventListener("click", () => {
+              folderGroup.classList.toggle("expanded");
+              renderSlide(entry.id);
+            });
+
+            folderGroup.appendChild(folderBtn);
+
+            if (entry.children && entry.children.length > 0) {
+              const childrenBox = document.createElement("div");
+              childrenBox.className = "folder-children";
+
+              entry.children.forEach(subId => {
+                const subNode = nodes.get(subId);
+                if (!subNode) return;
+
+                const fileBtn = document.createElement("button");
+                fileBtn.type = "button";
+                fileBtn.className = "tree-item file-item";
+                fileBtn.dataset.nodeId = subId;
+                fileBtn.innerHTML = `<span>📄</span> <span>${subNode.label}</span>`;
+                fileBtn.addEventListener("click", () => renderSlide(subId));
+                childrenBox.appendChild(fileBtn);
+              });
+
+              folderGroup.appendChild(childrenBox);
+            }
+
+            guideNav.appendChild(folderGroup);
+          }
+        });
+      });
+    }
+
+    openGuideBtn.addEventListener("click", () => {
+      guidePanel.classList.add("open");
+    });
+
+    closeGuideBtn.addEventListener("click", () => {
+      guidePanel.classList.remove("open");
+    });
+
+    buildGuideTree();
+    renderSlide(1);
   </script>
 </body>
 </html>
