@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Realm Map</title>
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #010409;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #site-map {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 330px;
+      max-width: calc(100vw - 40px);
+      background-color: rgba(13, 17, 23, 0.9);
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px 20px;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      box-sizing: border-box;
+    }
+
+    #info-panel h1 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    #info-panel p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #8b949e;
+    }
+
+    #node-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #21262d;
+      display: none;
+    }
+
+    #node-details h2 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      color: #58a6ff;
+    }
+
+    #node-details .meta {
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="info-panel">
+    <h1>Realm Map</h1>
+    <p>Click any node to inspect its details, or drag and scroll to explore.</p>
+    <div id="node-details">
+      <h2 id="detail-title"></h2>
+      <div class="meta" id="detail-meta"></div>
+      <p id="detail-desc"></p>
+    </div>
+  </div>
+
+  <div id="site-map"></div>
+
+  <script>
+    // Helper to create custom SVG square icons for nodes
+    function makeSquareNode(fillColor, strokeColor = "#ffffff") {
+      const svg = `
+        <svg xmlns="http://w3.org" width="40" height="40">
+          <rect x="4" y="4" width="32" height="32" rx="6" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2"/>
+        </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // 1. Define your map nodes
+    const nodesData = [
+      {
+        id: 1,
+        label: "Central Hub",
+        reality: "Prime Reality",
+        place: "Origin Point",
+        description: "The main anchor point connecting all surrounding realms.",
+        image: makeSquareNode("#1f6feb"),
+        x: 0,
+        y: 0,
+        size: 18
+      },
+      {
+        id: 2,
+        label: "Northern Outpost",
+        reality: "Sector North",
+        place: "Observation Deck",
+        description: "A secondary node linked directly to the Central Hub.",
+        image: makeSquareNode("#008888"),
+        x: -160,
+        y: -110,
+        size: 14
+      },
+      {
+        id: 3,
+        label: "Eastern Rift",
+        reality: "Outer Void",
+        place: "Rift Gate",
+        description: "An unstable boundary point at the edge of the map.",
+        image: makeSquareNode("#8957e5"),
+        x: 180,
+        y: 60,
+        size: 14
+      }
+    ];
+
+    // 2. Define connections between nodes
+    const edgesData = [
+      { from: 1, to: 2, color: "#00ffff", width: 1.5 },
+      { from: 1, to: 3, color: "#8957e5", width: 1.5, dashes: true }
+    ];
+
+    const nodes = new vis.DataSet(nodesData);
+    const edges = new vis.DataSet(edgesData);
+
+    const container = document.getElementById("site-map");
+    const data = { nodes, edges };
+
+    // 3. Configure map appearance and physics
+    const options = {
+      nodes: {
+        shape: "image",
+        font: {
+          color: "#e6edf3",
+          size: 13,
+          face: "Segoe UI, Roboto, sans-serif"
+        }
+      },
+      edges: {
+        color: "#484f58",
+        smooth: {
+          type: "continuous"
+        }
+      },
+      physics: {
+        enabled: false // Keeps nodes at your exact x/y coordinates
+      },
+      interaction: {
+        hover: true,
+        zoomView: true,
+        dragView: true
+      }
+    };
+
+    const network = new vis.Network(container, data, options);
+
+    // 4. Update the floating info panel when a node is clicked
+    const detailsBox = document.getElementById("node-details");
+    const detailTitle = document.getElementById("detail-title");
+    const detailMeta = document.getElementById("detail-meta");
+    const detailDesc = document.getElementById("detail-desc");
+
+    network.on("click", function (params) {
+      if (params.nodes.length > 0) {
+        const clickedId = params.nodes[0];
+        const node = nodes.get(clickedId);
+
+        detailTitle.textContent = node.label;
+        detailMeta.textContent = `${node.reality} • ${node.place}`;
+        detailDesc.textContent = node.description;
+        detailsBox.style.display = "block";
+      } else {
+        detailsBox.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
